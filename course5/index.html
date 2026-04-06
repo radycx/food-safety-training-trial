@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>食品安全管理员培训</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#1a1a2e;color:#fff}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* 幻灯片区域 */
+.viewer{flex:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0d0d1a;padding:10px}
+.slide{position:absolute;width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:5px}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 4px 20px rgba(0,0,0,0.5)}
+
+/* 页码角标 */
+.page-badge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.6);padding:6px 14px;border-radius:20px;font-size:14px;backdrop-filter:blur(10px);z-index:10}
+
+/* 底部控制栏 */
+.controls{background:#141428;border-top:1px solid rgba(255,255,255,0.1);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+
+/* 返回按钮 */
+.back-btn{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-decoration:none;flex-shrink:0}
+.back-btn:hover{background:rgba(255,255,255,0.2)}
+
+/* 音频控制 */
+.audio-wrap{flex:1;min-width:0}
+.audio-header{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.play-btn{width:32px;height:32px;border-radius:50%;background:#ff6b35;border:none;color:#fff;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.audio-title{font-size:13px;opacity:0.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.progress-wrap{display:flex;align-items:center;gap:8px}
+.progress-bar{flex:1;height:4px;background:rgba(255,255,255,0.2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:#ff6b35;transition:width 0.1s}
+.time{font-size:11px;opacity:0.7;min-width:70px;text-align:right}
+
+/* 导航 */
+.nav-wrap{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.nav-btn{padding:8px 16px;border-radius:20px;border:none;background:#ff6b35;color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.nav-btn:disabled{background:#444;opacity:0.5;cursor:not-allowed}
+.dots{display:flex;gap:4px;margin:0 4px}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.3);cursor:pointer}
+.dot.active{background:#ff6b35}
+/* 试用版限制样式 */
+.trial-banner{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  background:linear-gradient(90deg,#ff6b35,#f093fb);
+  color:white;
+  text-align:center;
+  padding:10px;
+  font-size:13px;
+  z-index:300;
+  font-weight:600;
+}
+.trial-modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.85);
+  z-index:400;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.trial-modal.show{display:flex}
+.trial-content{
+  background:linear-gradient(135deg,#1e3c72 0%,#2a5298 100%);
+  border-radius:20px;
+  padding:35px 30px;
+  max-width:380px;
+  width:100%;
+  text-align:center;
+  color:white;
+  box-shadow:0 20px 60px rgba(0,0,0,0.5);
+}
+.trial-content h3{
+  font-size:1.4em;
+  margin-bottom:15px;
+  background:linear-gradient(90deg,#ff6b35,#f093fb);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.trial-content p{
+  font-size:0.95em;
+  line-height:1.7;
+  margin-bottom:20px;
+  opacity:0.95;
+}
+.trial-price{
+  font-size:2em;
+  font-weight:800;
+  color:#ff6b35;
+  margin:15px 0;
+}
+.trial-price span{
+  font-size:0.5em;
+  color:#ccc;
+  font-weight:400;
+}
+.trial-btn{
+  display:block;
+  background:linear-gradient(90deg,#ff6b35,#f093fb);
+  color:white;
+  padding:16px 30px;
+  border-radius:30px;
+  font-size:1.1em;
+  font-weight:700;
+  text-decoration:none;
+  margin:20px 0 10px;
+  border:none;
+  cursor:pointer;
+  width:100%;
+}
+.trial-close{
+  background:rgba(255,255,255,0.1);
+  color:white;
+  padding:12px 25px;
+  border-radius:25px;
+  font-size:0.9em;
+  border:none;
+  cursor:pointer;
+  margin-top:10px;
+}
+.trial-features{
+  text-align:left;
+  font-size:0.85em;
+  margin:20px 0;
+  padding:15px;
+  background:rgba(255,255,255,0.1);
+  border-radius:12px;
+}
+.trial-features li{
+  list-style:none;
+  padding:6px 0;
+  padding-left:25px;
+  position:relative;
+}
+.trial-features li::before{
+  content:'✓';
+  position:absolute;
+  left:0;
+  color:#27ae60;
+  font-weight:700;
+}
+.locked-slide{
+  position:relative;
+}
+.locked-slide::after{
+  content:'🔒';
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:4em;
+  opacity:0.5;
+}
+/* 调整bodypadding给试用横幅留空间 */
+.app{padding-top:40px}
+
+/* 试卷下载按钮 */
+.exam-btn{width:32px;height:32px;border-radius:50%;background:#27ae60;border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:4px}
+.exam-btn:hover{background:#229954}
+/* 试卷弹窗 */
+.exam-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:20px}
+.exam-modal.show{display:flex}
+.exam-content{background:#1e1e3e;border-radius:16px;padding:24px;max-width:360px;width:100%;text-align:center}
+.exam-content h3{margin-bottom:16px;color:#fff}
+.exam-list{display:flex;flex-direction:column;gap:10px}
+.exam-item{display:block;padding:14px 20px;background:#ff6b35;color:#fff;text-decoration:none;border-radius:10px;font-size:15px;transition:all 0.2s}
+.exam-item:hover{background:#e55a2b;transform:translateY(-2px)}
+.close-modal{margin-top:16px;padding:10px 24px;background:rgba(255,255,255,0.1);border:none;border-radius:8px;color:#fff;cursor:pointer}
+
+
+/* 课程名称（仅PC显示） */
+.course-name{display:none;font-size:12px;opacity:0.7;margin-right:8px;white-space:nowrap}
+
+/* PC端优化 */
+@media(min-width:768px){
+.viewer{padding:20px}
+.controls{padding:16px 24px;gap:20px}
+.course-name{display:block}
+.nav-btn{padding:10px 24px}
+.audio-title{font-size:14px}
+}
+
+/* 移动端小屏 */
+@media(max-width:767px){
+.controls{padding:10px 12px;gap:10px}
+.nav-wrap{gap:6px}
+.nav-btn{padding:8px 14px;font-size:13px}
+.back-btn{width:32px;height:32px;font-size:14px}
+.time{min-width:60px;font-size:10px}
+.dots{display:none}
+}
+</style>
+</head>
+<body>
+<div class="trial-banner">🎁 试学版 - 可免费体验前3页，购买完整版解锁全部内容</div>
+<div class="app">
+  <div class="viewer" id="viewer">
+    <div class="page-badge"><span id="pageNum">1</span> / 46</div>
+      <div class="slide" id="slide1" style="display:flex"><img src="slides/slide1.png"/></div>
+      <div class="slide" id="slide2" style="display:none"><img src="slides/slide2.png"/></div>
+      <div class="slide" id="slide3" style="display:none"><img src="slides/slide3.png"/></div>
+      <div class="slide" id="slide4" style="display:none"><img src="slides/slide4.png"/></div>
+      <div class="slide" id="slide5" style="display:none"><img src="slides/slide5.png"/></div>
+      <div class="slide" id="slide6" style="display:none"><img src="slides/slide6.png"/></div>
+      <div class="slide" id="slide7" style="display:none"><img src="slides/slide7.png"/></div>
+      <div class="slide" id="slide8" style="display:none"><img src="slides/slide8.png"/></div>
+      <div class="slide" id="slide9" style="display:none"><img src="slides/slide9.png"/></div>
+      <div class="slide" id="slide10" style="display:none"><img src="slides/slide10.png"/></div>
+      <div class="slide" id="slide11" style="display:none"><img src="slides/slide11.png"/></div>
+      <div class="slide" id="slide12" style="display:none"><img src="slides/slide12.png"/></div>
+      <div class="slide" id="slide13" style="display:none"><img src="slides/slide13.png"/></div>
+      <div class="slide" id="slide14" style="display:none"><img src="slides/slide14.png"/></div>
+      <div class="slide" id="slide15" style="display:none"><img src="slides/slide15.png"/></div>
+      <div class="slide" id="slide16" style="display:none"><img src="slides/slide16.png"/></div>
+      <div class="slide" id="slide17" style="display:none"><img src="slides/slide17.png"/></div>
+      <div class="slide" id="slide18" style="display:none"><img src="slides/slide18.png"/></div>
+      <div class="slide" id="slide19" style="display:none"><img src="slides/slide19.png"/></div>
+      <div class="slide" id="slide20" style="display:none"><img src="slides/slide20.png"/></div>
+      <div class="slide" id="slide21" style="display:none"><img src="slides/slide21.png"/></div>
+      <div class="slide" id="slide22" style="display:none"><img src="slides/slide22.png"/></div>
+      <div class="slide" id="slide23" style="display:none"><img src="slides/slide23.png"/></div>
+      <div class="slide" id="slide24" style="display:none"><img src="slides/slide24.png"/></div>
+      <div class="slide" id="slide25" style="display:none"><img src="slides/slide25.png"/></div>
+      <div class="slide" id="slide26" style="display:none"><img src="slides/slide26.png"/></div>
+      <div class="slide" id="slide27" style="display:none"><img src="slides/slide27.png"/></div>
+      <div class="slide" id="slide28" style="display:none"><img src="slides/slide28.png"/></div>
+      <div class="slide" id="slide29" style="display:none"><img src="slides/slide29.png"/></div>
+      <div class="slide" id="slide30" style="display:none"><img src="slides/slide30.png"/></div>
+      <div class="slide" id="slide31" style="display:none"><img src="slides/slide31.png"/></div>
+      <div class="slide" id="slide32" style="display:none"><img src="slides/slide32.png"/></div>
+      <div class="slide" id="slide33" style="display:none"><img src="slides/slide33.png"/></div>
+      <div class="slide" id="slide34" style="display:none"><img src="slides/slide34.png"/></div>
+      <div class="slide" id="slide35" style="display:none"><img src="slides/slide35.png"/></div>
+      <div class="slide" id="slide36" style="display:none"><img src="slides/slide36.png"/></div>
+      <div class="slide" id="slide37" style="display:none"><img src="slides/slide37.png"/></div>
+      <div class="slide" id="slide38" style="display:none"><img src="slides/slide38.png"/></div>
+      <div class="slide" id="slide39" style="display:none"><img src="slides/slide39.png"/></div>
+      <div class="slide" id="slide40" style="display:none"><img src="slides/slide40.png"/></div>
+      <div class="slide" id="slide41" style="display:none"><img src="slides/slide41.png"/></div>
+      <div class="slide" id="slide42" style="display:none"><img src="slides/slide42.png"/></div>
+      <div class="slide" id="slide43" style="display:none"><img src="slides/slide43.png"/></div>
+      <div class="slide" id="slide44" style="display:none"><img src="slides/slide44.png"/></div>
+      <div class="slide" id="slide45" style="display:none"><img src="slides/slide45.png"/></div>
+      <div class="slide" id="slide46" style="display:none"><img src="slides/slide46.png"/></div>
+  </div>
+  
+  
+<!-- 课程导航 -->
+<div class="course-nav">
+  <a href="../course1/index.html" class="">HACCP</a>
+  <a href="../course2/index.html" class="">岗前</a>
+  <a href="../course3/index.html" class="">在岗</a>
+  <a href="../course4/index.html" class="">负责人</a>
+  <a href="../course5/index.html" class="current">管理员</a>
+</div>
+<div class="controls">
+    <a href="../index.html" class="back-btn">←</a>
+    
+    <div class="audio-wrap">
+      <div class="audio-header">
+        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+        <div class="course-name">食品安全管理员培训</div>
+        <div class="audio-title" id="audioTitle">第1页语音讲解</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+        <span class="time" id="time">00:00 / 00:00</span>
+      </div>
+      <audio id="audio" preload="metadata"></audio>
+    </div>
+    
+    <div class="nav-wrap">
+      <button class="nav-btn" id="prev" onclick="change(-1)" disabled>上一页</button>
+      <div class="dots" id="dots"></div>
+      <button class="nav-btn" id="next" onclick="change(1)">下一页</button>
+      <button class="exam-btn" onclick="showExam()" title="考核试卷">考</button>
+    </div>
+  </div>
+</div>
+
+<!-- 试卷下载弹窗 -->
+<div class="exam-modal" id="examModal" onclick="hideExam(event)">
+  <div class="exam-content" onclick="event.stopPropagation()">
+    <h3>📝 考核试卷</h3>
+    <div class="exam-list">
+      <a href="exam/试卷一_带答案.docx" class="exam-item" download>试卷一（带答案）</a>
+      <a href="exam/试卷二_带答案.docx" class="exam-item" download>试卷二（带答案）</a>
+      <a href="exam/试卷三_带答案.docx" class="exam-item" download>试卷三（带答案）</a>
+    </div>
+    <button class="close-modal" onclick="hideExam()">关闭</button>
+  </div>
+</div>
+
+<script>
+const total=46,audioFiles={'1':'media/食品安全管理员培训_第1页.mp3','2':'media/食品安全管理员培训_第2页.mp3','3':'media/食品安全管理员培训_第3页.mp3','4':'media/食品安全管理员培训_第4页.mp3','5':'media/食品安全管理员培训_第5页.mp3','6':'media/食品安全管理员培训_第6页.mp3','7':'media/食品安全管理员培训_第7页.mp3','8':'media/食品安全管理员培训_第8页.mp3','9':'media/食品安全管理员培训_第9页.mp3','10':'media/食品安全管理员培训_第10页.mp3','11':'media/食品安全管理员培训_第11页.mp3','12':'media/食品安全管理员培训_第12页.mp3','13':'media/食品安全管理员培训_第13页.mp3','14':'media/食品安全管理员培训_第14页.mp3','15':'media/食品安全管理员培训_第15页.mp3','16':'media/食品安全管理员培训_第16页.mp3','17':'media/食品安全管理员培训_第17页.mp3','18':'media/食品安全管理员培训_第18页.mp3','19':'media/食品安全管理员培训_第19页.mp3','20':'media/食品安全管理员培训_第20页.mp3','21':'media/食品安全管理员培训_第21页.mp3','22':'media/食品安全管理员培训_第22页.mp3','23':'media/食品安全管理员培训_第23页.mp3','24':'media/食品安全管理员培训_第24页.mp3','25':'media/食品安全管理员培训_第25页.mp3','26':'media/食品安全管理员培训_第26页.mp3','27':'media/食品安全管理员培训_第27页.mp3','28':'media/食品安全管理员培训_第28页.mp3','29':'media/食品安全管理员培训_第29页.mp3','30':'media/食品安全管理员培训_第30页.mp3','31':'media/食品安全管理员培训_第31页.mp3','32':'media/食品安全管理员培训_第32页.mp3','33':'media/食品安全管理员培训_第33页.mp3','34':'media/食品安全管理员培训_第34页.mp3','35':'media/食品安全管理员培训_第35页.mp3','36':'media/食品安全管理员培训_第36页.mp3','37':'media/食品安全管理员培训_第37页.mp3','38':'media/食品安全管理员培训_第38页.mp3','39':'media/食品安全管理员培训_第39页.mp3','40':'media/食品安全管理员培训_第40页.mp3','41':'media/食品安全管理员培训_第41页.mp3','42':'media/食品安全管理员培训_第42页.mp3','43':'media/食品安全管理员培训_第43页.mp3','44':'media/食品安全管理员培训_第44页.mp3','45':'media/食品安全管理员培训_第45页.mp3','46':'media/食品安全管理员培训_第46页.mp3'};
+let current=1,audio=document.getElementById('audio'),playBtn=document.getElementById('playBtn'),progress=document.getElementById('progress'),time=document.getElementById('time');
+
+// 生成页码点
+for(let i=1;i<=total;i++){
+  let d=document.createElement('div');d.className='dot'+(i==1?' active':'');d.onclick=()=>goto(i);
+  document.getElementById('dots').appendChild(d);
+}
+
+function load(n){
+  current=n;
+  document.querySelectorAll('.slide').forEach((s,i)=>s.style.display=i+1==n?'flex':'none');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i+1==n));
+  document.getElementById('pageNum').textContent=n;
+  document.getElementById('audioTitle').textContent='第'+n+'页语音讲解';
+  document.getElementById('prev').disabled=n==1;
+  document.getElementById('next').disabled=false; // 试用版不禁用，点击弹出购买
+  audio.pause();
+  audio.src=audioFiles[n];
+  audio.load();
+  playBtn.textContent='▶';
+  progress.style.width='0%';
+  time.textContent='00:00 / 00:00';
+}
+
+function change(dir){
+  let n=current+dir;
+  if(n>3){
+    showTrialModal();
+    return;
+  }
+  if(n>=1&&n<=total)load(n);
+}
+
+function goto(n){
+  if(n>3){
+    showTrialModal();
+    return;
+  }
+  if(n!=current)load(n);
+}
+
+function goto(n){
+  if(n!=current)load(n);
+}
+
+function togglePlay(){
+  if(audio.paused){
+    audio.play().then(()=>{
+      playBtn.textContent='⏸';
+      audio.ontimeupdate=()=>{
+        if(audio.duration){
+          progress.style.width=(audio.currentTime/audio.duration*100)+'%';
+          time.textContent=fmt(audio.currentTime)+' / '+fmt(audio.duration);
+        }
+      };
+      audio.onended=()=>{playBtn.textContent='▶';progress.style.width='0%';};
+    }).catch(e=>console.log(e));
+  }else{
+    audio.pause();
+    playBtn.textContent='▶';
+  }
+}
+
+function fmt(s){
+  let m=Math.floor(s/60),sec=Math.floor(s%60);
+  return m.toString().padStart(2,'0')+':'+sec.toString().padStart(2,'0');
+}
+
+// 键盘
+document.addEventListener('keydown',e=>{
+  if(e.key=='ArrowLeft')change(-1);
+  if(e.key=='ArrowRight')change(1);
+  if(e.key==' '){e.preventDefault();togglePlay();}
+});
+
+// 触摸
+let startX=0;
+viewer.addEventListener('touchstart',e=>startX=e.changedTouches[0].screenX,{passive:true});
+viewer.addEventListener('touchend',e=>{
+  let d=startX-e.changedTouches[0].screenX;
+  if(Math.abs(d)>50)change(d>0?1:-1);
+},{passive:true});
+
+load(1);
+
+// 试卷弹窗
+function showExam(){
+  document.getElementById('examModal').classList.add('show');
+}
+function hideExam(e){
+  if(!e || e.target.id==='examModal'){
+    document.getElementById('examModal').classList.remove('show');
+  }
+}
+</script>
+
+<!-- 试用限制弹窗 -->
+<div class="trial-modal" id="trialModal" onclick="hideTrialModal(event)">
+  <div class="trial-content" onclick="event.stopPropagation()">
+    <h3>🎁 试学结束</h3>
+    <p>您已免费体验前3页内容<br>购买完整版解锁全部46页课程</p>
+    <div class="trial-price">30<span>元/年</span></div>
+    <ul class="trial-features">
+      <li>在线学习全部5套课程（147页）</li>
+      <li>支持手机/电脑/微信访问</li>
+      <li>AI语音自动讲解</li>
+      <li>配套15套考卷（含答案）</li>
+      <li>购买PPT版（99元）永久使用</li>
+    </ul>
+    <button class="trial-btn" onclick="alert('请联系微信购买：添加微信备注[食安培训]')">💬 联系微信购买</button>
+    <button class="trial-close" onclick="hideTrialModal()">继续试学其他课程</button>
+  </div>
+</div>
+
+<script>
+function hideTrialModal(e){
+  if(!e || e.target.id==='trialModal'){
+    document.getElementById('trialModal').classList.remove('show');
+  }
+}
+</script>
+
+</body>
+</html>
